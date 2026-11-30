@@ -15,7 +15,7 @@ import {
   GET_EVENT_BY_ID,
   GET_EXHIBIT_BY_ID,
   GET_VISIT_LONDON,
-  GET_VISIT_LEEDS,
+  GET_LEEDS_VISIT,
   GET_ALL_TRUSTEES,
   GET_ALL_STAFF,
   GET_ALL_NEWS,
@@ -84,8 +84,8 @@ export async function getExhibit(slug: string): Promise<DatoExhibit | undefined>
 export async function getVisit(site: Site): Promise<DatoVisit | undefined> {
   try {
     if (site === 'leeds') {
-      const data = await getDatoClient().request<{visitLeeds: DatoVisit}>(GET_VISIT_LEEDS);
-      return data.visitLeeds;
+      const data = await getDatoClient().request<{leedsVisit: DatoVisit}>(GET_LEEDS_VISIT);
+      return data.leedsVisit;
     }
     const data = await getDatoClient().request<{visit: DatoVisit}>(GET_VISIT_LONDON);
     return data.visit;

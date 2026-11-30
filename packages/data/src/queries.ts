@@ -95,10 +95,10 @@ export const GET_VISIT_LONDON = gql`
   }
 `;
 
-// Leeds uses a separate `visit_leeds` singleton model with the same fields.
-export const GET_VISIT_LEEDS = gql`
-  query GetVisitLeeds {
-    visitLeeds {
+// Leeds uses a separate `leeds_visit` singleton model with the same fields.
+export const GET_LEEDS_VISIT = gql`
+  query GetleedsVisit {
+    leedsVisit {
       ${VISIT_FIELDS}
     }
   }
