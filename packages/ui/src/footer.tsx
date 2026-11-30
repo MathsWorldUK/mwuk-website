@@ -10,6 +10,7 @@ const SPONSORS = [
   {id: 'g-research2', name: 'G Research', link: 'https://www.gresearch.com'},
   // {id: 'mathigon', name: 'Mathigon', link: 'https://mathigon.org'},
   {id: 'open', name: 'The Open University', link: 'https://www.open.ac.uk'},
+  {id: 'sias', name: 'Staple Inn Actuarial Society', link: 'https://sias.org.uk', wide: true},
   {id: 'qrt', name: 'Qube Research & Technologies', link: 'https://www.qube-rt.com'},
   {id: 'xtx', name: 'XTX Markets', link: 'https://www.xtxmarkets.com'},
 ];
@@ -30,8 +31,8 @@ export function Footer({showSponsorLogos = true, socials = SITES.london.socials}
       {showSponsorLogos && (
         <div className={styles.sponsors}>
           {SPONSORS.map((s) => (
-            <a href={s.link} key={s.id}>
-              <Image src={`/images/sponsors/${s.id}.png`} alt={s.name} width={72} height={72} />
+            <a href={s.link} key={s.id} style={{width: s.wide ? '108px' : '72px'}}>
+              <Image src={`/images/sponsors/${s.id}.png`} alt={s.name} width={s.wide ? 108: 72} height={72} />
             </a>
           ))}
         </div>
