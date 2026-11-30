@@ -117,7 +117,7 @@ h1.fill, h2.fill {
   gap: 2rem;
   margin: 2rem 0;
   img { max-width: 100%; }
-  > .grow { flex-grow: 1; width: 200px; }
+  > .grow { flex-grow: 1; width: 200px; min-width: 0; }
   > div > *:first-child { margin-top: 0; }
   > div > *:last-child { margin-bottom: 0; }
 }
@@ -136,7 +136,9 @@ blockquote {
 }
 
 .md {
-  img { display: block; max-width: 90%; height: auto; margin: 1.5em auto; }
+  overflow-wrap: break-word;
+  img { display: block; max-width: 100%; height: auto; margin: 1.5em auto; }
+  table, pre { display: block; max-width: 100%; overflow-x: auto; }
 }
 
 /* @media (prefers-color-scheme: dark) {

@@ -35,7 +35,7 @@ export async function ExhibitPage({site, params}: ExhibitPageProps) {
       </Link>
       <h1>{exhibit.title}</h1>
       <div className={'row'}>
-        <div style={{width: '240px'}}>
+        <div style={{width: '240px', maxWidth: '100%'}}>
           <Image
             className={styles.leftThumb}
             src={exhibit.images[0]?.url || ''}

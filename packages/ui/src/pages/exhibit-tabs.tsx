@@ -53,7 +53,14 @@ export default function ExhibitTabs({exhibit}: {exhibit: DatoExhibit}) {
           <button
             key={i}
             className={activeTab === i ? styles.active : ''}
-            onClick={() => setActiveTab(i)}>
+            onClick={(e) => {
+              setActiveTab(i);
+              e.currentTarget.scrollIntoView({
+                block: 'nearest',
+                inline: 'nearest',
+                behavior: 'smooth',
+              });
+            }}>
             {tab}
           </button>
         ))}

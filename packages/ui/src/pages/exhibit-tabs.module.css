@@ -1,16 +1,22 @@
 .tabBar {
   display: flex;
   gap: 16px;
-  border-bottom: 3px solid rgba(0, 0, 0, 0.2);
   margin: -8px 0 20px;
+  /* Scroll sideways when the tabs don't fit, e.g. on phones. The grey line is a
+     background (not a border) so it stays under the tabs while scrolling. */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+  background: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)) left bottom / 100% 3px no-repeat local;
 
   button {
     font-weight: bold;
     white-space: nowrap;
+    flex-shrink: 0;
     padding: 8px 2px;
     color: #999;
     border-bottom: 3px solid transparent;
-    margin-bottom: -3px;
     transition: color 0.2s, border-color 0.2s;
     &:hover, &:focus { color: #333; }
     &.active { color: var(--p2); border-bottom-color: var(--p2); }
