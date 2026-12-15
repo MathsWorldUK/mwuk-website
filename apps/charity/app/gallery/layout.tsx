@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import {SECTIONS, SECTIONS_BODY} from '@repo/ui/sections-styles';
+import {SidebarLayout} from '@repo/ui/sidebar';
 import {SidebarNav} from '@repo/ui/sidebar-nav';
 import {GALLERY_NAV_LINKS} from './gallery-constants';
 
@@ -16,10 +16,7 @@ export default function GalleryLayout({children}: {children: React.ReactNode}) {
       />
       <h1 className={'fill'}>Gallery</h1>
 
-      <div className={SECTIONS}>
-        <SidebarNav links={GALLERY_NAV_LINKS} />
-        <div className={SECTIONS_BODY}>{children}</div>
-      </div>
+      <SidebarLayout nav={<SidebarNav links={GALLERY_NAV_LINKS} />}>{children}</SidebarLayout>
     </div>
   );
 }

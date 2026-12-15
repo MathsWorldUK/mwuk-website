@@ -43,6 +43,27 @@ function toTitleCase(str: string) {
   return str.replace('-', ' ').replace(/\w\S*/g, (t) => t.charAt(0).toUpperCase() + t.substring(1));
 }
 
+function Animal({name, checked, onClick}: {name: string; checked: boolean; onClick: () => void}) {
+  return (
+    <div
+      className={`relative cursor-pointer rounded-lg border-3 border-neutral-400 transition ${checked ? 'bg-neutral-400 opacity-50' : 'bg-white'}`}
+      onClick={onClick}>
+      <Image
+        src={`/images/codebreaking/${name}.png`}
+        alt={name}
+        width={150}
+        height={150}
+        className="block rounded-lg mix-blend-multiply"
+      />
+      <div className="-mt-5 mb-1 text-center font-bold">{toTitleCase(name)}</div>
+      <div
+        className={`absolute top-1.5 right-1.5 size-5 rounded-full border-2 bg-white text-center text-sm leading-4 font-bold text-neutral-400 ${checked ? 'border-white' : 'border-neutral-400'}`}>
+        {checked && '✓'}
+      </div>
+    </div>
+  );
+}
+
 export default function Events() {
   const [checkedAnimals, setCheckedAnimals] = useState<Set<string>>(new Set());
 
@@ -62,33 +83,15 @@ export default function Events() {
     <div>
       <title>MathsWorld London – Codebreaking Solution</title>
       <h1>Codebreaking</h1>
-      <h2 style={{textAlign: 'center'}}>Did you find all these animals?</h2>
+      <h2 className="text-center">Did you find all these animals?</h2>
       <div className="row" style={{gap: '1rem'}}>
         {ANIMALS.map((animal) => (
-          <div
+          <Animal
             key={animal}
-            className={
-              'relative cursor-pointer rounded-lg border-[3px] border-[#aaa] transition-[background,opacity] duration-200 [&_img]:block [&_img]:rounded-lg [&_img]:mix-blend-multiply ' +
-              (checkedAnimals.has(animal) ? 'bg-[#aaa] opacity-50' : 'bg-white')
-            }
-            onClick={() => toggleAnimal(animal)}>
-            <Image
-              src={`/images/codebreaking/${animal}.png`}
-              alt={animal}
-              width={150}
-              height={150}
-            />
-            <div className="mx-0 mt-[-20px] mb-[5px] text-center font-bold">
-              {toTitleCase(animal)}
-            </div>
-            <div
-              className={
-                'absolute top-1.5 right-1.5 size-5 rounded-[20px] border-2 bg-white ' +
-                (checkedAnimals.has(animal)
-                  ? "border-white text-center text-[14px] leading-4 font-bold text-[#aaa] after:content-['✓']"
-                  : 'border-[#aaa]')
-              }></div>
-          </div>
+            name={animal}
+            checked={checkedAnimals.has(animal)}
+            onClick={() => toggleAnimal(animal)}
+          />
         ))}
       </div>
     </div>

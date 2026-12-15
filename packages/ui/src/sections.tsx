@@ -1,7 +1,7 @@
 'use client';
 
 import {useState, useEffect} from 'react';
-import {SECTIONS, SECTIONS_BODY, SECTIONS_LINK} from './sections-styles';
+import {SidebarButton, SidebarLayout} from './sidebar';
 
 type Section = {
   id: string;
@@ -46,18 +46,16 @@ export default function Sections({children, sections}: SectionsProps) {
   };
 
   return (
-    <div className={SECTIONS}>
-      <nav>
-        {sections.map((section) => (
-          <button
-            key={section.id}
-            className={SECTIONS_LINK + (activeSection === section.id ? ' active' : '')}
-            onClick={() => scrollToSection(section.id)}>
-            {section.title}
-          </button>
-        ))}
-      </nav>
-      <div className={SECTIONS_BODY}>{children}</div>
-    </div>
+    <SidebarLayout
+      nav={sections.map((section) => (
+        <SidebarButton
+          key={section.id}
+          active={activeSection === section.id}
+          onClick={() => scrollToSection(section.id)}>
+          {section.title}
+        </SidebarButton>
+      ))}>
+      {children}
+    </SidebarLayout>
   );
 }

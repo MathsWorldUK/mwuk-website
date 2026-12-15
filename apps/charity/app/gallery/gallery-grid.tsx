@@ -9,8 +9,30 @@ interface GalleryGridProps {
   title: string;
 }
 
-const LIGHTBOX_BUTTON =
-  'absolute inline-flex size-[2.8rem] items-center justify-center rounded-[50%] bg-[rgba(255,255,255,0.9)] text-[1.5rem] font-bold text-[#222] transition-[background,translate,scale] duration-200 hover:bg-white hover:scale-106 focus-visible:bg-white focus-visible:scale-106 max-[841px]:size-[2.4rem] max-[841px]:text-[1.2rem]';
+function LightboxButton({
+  className,
+  label,
+  onClick,
+  children,
+}: {
+  className: string;
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type={'button'}
+      aria-label={label}
+      onClick={(event) => {
+        event.stopPropagation();
+        onClick();
+      }}
+      className={`absolute inline-flex size-11 items-center justify-center rounded-full bg-white/90 text-2xl font-bold text-neutral-800 transition hover:scale-105 hover:bg-white focus-visible:scale-105 focus-visible:bg-white max-md:size-10 max-md:text-xl ${className}`}>
+      {children}
+    </button>
+  );
+}
 
 const wrapIndex = (index: number, length: number) => ((index % length) + length) % length;
 
@@ -63,19 +85,19 @@ export function GalleryGrid({images, title}: GalleryGridProps) {
   }, [activeIndex, closeLightbox, showNext, showPrevious]);
 
   if (images.length === 0) {
-    return <p className="mt-6 text-[#666]">No photos available yet for this gallery.</p>;
+    return <p className="mt-6 text-neutral-500">No photos available yet for this gallery.</p>;
   }
 
   const selectedImage = activeIndex === null ? null : (images[activeIndex] ?? null);
 
   return (
     <>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-4 max-[841px]:grid-cols-[repeat(auto-fill,minmax(130px,1fr))]">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-4 max-md:grid-cols-[repeat(auto-fill,minmax(130px,1fr))]">
         {images.map((image, index) => (
           <button
             key={image.src}
             type={'button'}
-            className="relative block aspect-square w-full overflow-hidden rounded-lg transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(0,0,0,0.28)] focus-visible:-translate-y-0.5 focus-visible:shadow-[0_8px_20px_rgba(0,0,0,0.28)]"
+            className="relative block aspect-square w-full overflow-hidden rounded-lg transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:-translate-y-0.5 focus-visible:shadow-xl"
             onClick={() => setActiveIndex(index)}
             aria-label={`Open ${title} image ${index + 1} of ${images.length}`}>
             <Image
@@ -91,32 +113,21 @@ export function GalleryGrid({images, title}: GalleryGridProps) {
 
       {selectedImage && (
         <div
-          className="fixed inset-0 z-1200 flex items-center justify-center bg-[rgba(10,10,10,0.9)] p-5"
+          className="fixed inset-0 z-1200 flex items-center justify-center bg-neutral-950/90 p-5"
           role={'dialog'}
           aria-modal={'true'}
           aria-label={`${title} image preview`}
           onClick={closeLightbox}>
-          <button
-            type={'button'}
-            className={`${LIGHTBOX_BUTTON} top-4 right-4`}
-            onClick={(event) => {
-              event.stopPropagation();
-              closeLightbox();
-            }}
-            aria-label={'Close preview'}>
+          <LightboxButton className="top-4 right-4" label={'Close preview'} onClick={closeLightbox}>
             ×
-          </button>
+          </LightboxButton>
 
-          <button
-            type={'button'}
-            className={`${LIGHTBOX_BUTTON} top-1/2 left-[max(0.4rem,calc(50%-580px))] -translate-y-1/2 max-[841px]:left-2`}
-            onClick={(event) => {
-              event.stopPropagation();
-              showPrevious();
-            }}
-            aria-label={'Previous image'}>
+          <LightboxButton
+            className="top-1/2 left-[max(0.4rem,calc(50%-580px))] -translate-y-1/2 max-md:left-2"
+            label={'Previous image'}
+            onClick={showPrevious}>
             {'<'}
-          </button>
+          </LightboxButton>
 
           <div
             className="relative h-[min(80vh,720px)] w-[min(94vw,1024px)]"
@@ -131,22 +142,18 @@ export function GalleryGrid({images, title}: GalleryGridProps) {
             />
           </div>
 
-          <button
-            type={'button'}
-            className={`${LIGHTBOX_BUTTON} top-1/2 right-[max(0.4rem,calc(50%-580px))] -translate-y-1/2 max-[841px]:right-2`}
-            onClick={(event) => {
-              event.stopPropagation();
-              showNext();
-            }}
-            aria-label={'Next image'}>
+          <LightboxButton
+            className="top-1/2 right-[max(0.4rem,calc(50%-580px))] -translate-y-1/2 max-md:right-2"
+            label={'Next image'}
+            onClick={showNext}>
             {'>'}
-          </button>
+          </LightboxButton>
 
           <div
-            className="absolute right-4 bottom-4 left-4 flex items-center justify-between gap-4 text-[0.95rem] text-white max-[561px]:bottom-3 max-[561px]:flex-col max-[561px]:items-start"
+            className="absolute right-4 bottom-4 left-4 flex items-center justify-between gap-4 text-base text-white max-sm:bottom-3 max-sm:flex-col max-sm:items-start"
             onClick={(event) => event.stopPropagation()}>
             <span>{selectedImage.alt}</span>
-            <span className="rounded-[999px] bg-[rgba(0,0,0,0.45)] px-[0.6rem] py-[0.35rem] whitespace-nowrap">
+            <span className="rounded-full bg-black/45 px-2.5 py-1.5 whitespace-nowrap">
               {activeIndex !== null ? activeIndex + 1 : 0} / {images.length}
             </span>
           </div>

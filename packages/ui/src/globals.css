@@ -6,9 +6,6 @@
 /* Scan the shared UI package; each app's own files are found automatically. */
 @source './';
 
-/* Keep hover styles on touch devices, as before. */
-@custom-variant hover (&:hover);
-
 :root {
   color-scheme: light only;
   --background: #fff;
@@ -29,24 +26,35 @@
   --color-p4: var(--p4);
   --color-p5: var(--p5);
   --color-nav: var(--nav-color);
-  --color-foreground: var(--foreground);
-  --default-transition-timing-function: ease;
+  --container-page: 860px;
   --animate-fade-in: fade-in 0.2s;
   --animate-slide-up: slide-up 0.3s;
 
   @keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   @keyframes slide-up {
-    from { transform: translateY(20px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
+    from {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
   }
 }
 
 @layer base {
-  * {
+  *,
+  ::before,
+  ::after {
     box-sizing: border-box;
     padding: 0;
     margin: 0;
@@ -68,35 +76,82 @@
     line-height: 1.4;
     font-weight: 450;
     background: var(--background);
-    background-image: url('/images/penrose.svg'), linear-gradient(to bottom, color-mix(in srgb, var(--bg-gradient, var(--p1)) 60%, transparent) 0, transparent 720px);
+    background-image:
+      url('/images/penrose.svg'),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--bg-gradient, var(--p1)) 60%, transparent) 0,
+        transparent 720px
+      );
     background-repeat: repeat, no-repeat;
     font-family: var(--font-ubuntu), Helvetica, sans-serif;
   }
 
   main {
-    max-width: 860px;
+    max-width: var(--container-page);
     margin: 0 auto;
     padding: 0 20px;
   }
 
-  h1 { line-height: 1.2; font-size: 2.8rem; text-align: center; margin: 2.5rem 0 3rem; }
-  h2 { line-height: 1.2; font-size: 1.8rem; margin: 3rem 0 1.2rem; }
-  p { line-height: 1.6; margin: 0 0 .8rem 0; }
-  ul, ol { line-height: 1.6; margin: 0 0 .8rem 2rem; }
-  li { margin: 0 0 .4rem 0; }
+  h1 {
+    line-height: 1.2;
+    font-size: 2.8rem;
+    text-align: center;
+    margin: 2.5rem 0 3rem;
+  }
+  h2 {
+    line-height: 1.2;
+    font-size: 1.8rem;
+    margin: 3rem 0 1.2rem;
+  }
+  p {
+    line-height: 1.6;
+    margin: 0 0 0.8rem 0;
+  }
+  ul,
+  ol {
+    line-height: 1.6;
+    margin: 0 0 0.8rem 2rem;
+  }
+  li {
+    margin: 0 0 0.4rem 0;
+  }
 
-  h1, h2, h3, strong { font-weight: 750; }
+  h1,
+  h2,
+  h3,
+  strong {
+    font-weight: 750;
+  }
 
-  button { background: none; border: none; font: inherit; cursor: pointer; }
-  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button {
+    background: none;
+    border: none;
+    font: inherit;
+    cursor: pointer;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
 
   p a {
     color: var(--p1);
     background-size: 0 100%;
     background-repeat: no-repeat;
-    background-image: linear-gradient(transparent calc(100% - 2px), currentColor calc(100% - 2px), currentColor calc(100% - 1px), transparent calc(100% - 1px));
-    transition: color .2s, background-size 0.2s ease-in-out;
-    &:hover { background-size: 100% 100%; }
+    background-image: linear-gradient(
+      transparent calc(100% - 2px),
+      currentColor calc(100% - 2px),
+      currentColor calc(100% - 1px),
+      transparent calc(100% - 1px)
+    );
+    transition:
+      color 0.2s,
+      background-size 0.2s ease-in-out;
+    &:hover {
+      background-size: 100% 100%;
+    }
   }
 
   blockquote {
@@ -108,8 +163,15 @@
     font-size: 1.8rem;
     margin: 3rem auto;
     max-width: 580px;
-    p { line-height: 1.2; }
-    p:last-child { margin-bottom: 0; font-size: 1.3rem; font-style: italic; font-weight: 500; }
+    p {
+      line-height: 1.2;
+    }
+    p:last-child {
+      margin-bottom: 0;
+      font-size: 1.3rem;
+      font-style: italic;
+      font-weight: 500;
+    }
   }
 }
 
@@ -124,7 +186,7 @@
   aspect-ratio: 820/200;
   background: rgba(0, 0, 0, 20%);
 
-  @media screen and (max-width: 540px) {
+  @variant max-sm {
     margin: 0 -20px;
     max-width: calc(100% + 40px);
     border-radius: 0;
@@ -147,10 +209,20 @@
   justify-content: center;
   gap: 2rem;
   margin: 2rem 0;
-  img { max-width: 100%; }
-  > .grow { flex-grow: 1; width: 200px; min-width: 0; }
-  > div > *:first-child { margin-top: 0; }
-  > div > *:last-child { margin-bottom: 0; }
+  img {
+    max-width: 100%;
+  }
+  > .grow {
+    flex-grow: 1;
+    width: 200px;
+    min-width: 0;
+  }
+  > div > *:first-child {
+    margin-top: 0;
+  }
+  > div > *:last-child {
+    margin-bottom: 0;
+  }
 }
 
 /* Gradient-filled headings. */
@@ -158,13 +230,27 @@
   color: transparent;
   background-clip: text;
   background-image: linear-gradient(26deg, var(--p2) 0%, var(--p3) 100%);
-  &.purple { background-image: linear-gradient(26deg, var(--p1) 0%, var(--p5) 100%); }
-  &.green { background-image: linear-gradient(26deg, var(--p4) 0%, var(--p1) 100%); }
+  &.purple {
+    background-image: linear-gradient(26deg, var(--p1) 0%, var(--p5) 100%);
+  }
+  &.green {
+    background-image: linear-gradient(26deg, var(--p4) 0%, var(--p1) 100%);
+  }
 }
 
 /* Rendered Markdown from the CMS. */
 @utility md {
   overflow-wrap: break-word;
-  img { display: block; max-width: 100%; height: auto; margin: 1.5em auto; }
-  table, pre { display: block; max-width: 100%; overflow-x: auto; }
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.5em auto;
+  }
+  table,
+  pre {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
 }

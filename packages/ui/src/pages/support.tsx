@@ -1,15 +1,47 @@
 import Image from 'next/image';
 
-const SUPPORT_TYPE = [
-  'grow self-start rounded-xl bg-linear-to-br/srgb from-p1 to-p5 px-[1.2rem] pt-4 pb-6 text-[1rem] text-white',
-  '[&_h3]:mb-2 [&_h3]:text-center [&_h3]:text-[1.5rem]',
-  '[&_p]:mx-0 [&_p]:mt-[-12px] [&_p]:mb-3.5 [&_p]:text-center [&_p]:text-[1rem] [&_p]:font-bold',
-  '[&_ul]:ml-4',
-  '[&_a]:mx-auto [&_a]:my-6 [&_a]:block [&_a]:w-fit [&_a]:cursor-pointer [&_a]:rounded-[20px] [&_a]:border-none [&_a]:bg-white [&_a]:px-4 [&_a]:py-[0.2rem] [&_a]:text-[1.2rem] [&_a]:font-bold [&_a]:text-p5',
-  '[&_a_span]:text-[0.8rem]',
-  'nth-2:from-p3 nth-2:to-p2 nth-2:[&_a]:text-p2',
-  'nth-3:from-p4 nth-3:to-p1 nth-3:[&_a]:text-p1',
-].join(' ');
+const JOIN_URL = 'https://lovegiving.co.uk/maths-world-uk';
+
+const TIER_COLORS = [
+  {bg: 'from-p1 to-p5', text: 'text-p5'},
+  {bg: 'from-p3 to-p2', text: 'text-p2'},
+  {bg: 'from-p4 to-p1', text: 'text-p1'},
+];
+
+interface TierProps {
+  title: string;
+  /** Position in its row, which sets the colours. */
+  index: number;
+  benefits: string[];
+  /** Shown under the title. */
+  price?: string;
+  /** Shown on a "Join" button. */
+  join?: string;
+}
+
+function Tier({title, index, benefits, price, join}: TierProps) {
+  const color = TIER_COLORS[index]!;
+  return (
+    <div
+      className={`grow self-start rounded-xl bg-linear-to-br/srgb px-5 pt-4 pb-6 text-base text-white ${color.bg}`}>
+      <h3 className="mb-2 text-center text-2xl">{title}</h3>
+      {price && <p className="-mt-3 mb-3.5 text-center font-bold">{price}</p>}
+      <ul className="ml-4">
+        {benefits.map((b) => (
+          <li key={b}>{b}</li>
+        ))}
+      </ul>
+      {join && (
+        <a
+          href={JOIN_URL}
+          target={'_blank'}
+          className={`mx-auto my-6 block w-fit rounded-full bg-white px-4 py-1 text-xl font-bold ${color.text}`}>
+          Join for {join} <span className="text-xs">/year</span>
+        </a>
+      )}
+    </div>
+  );
+}
 
 export function SupportPage({siteName}: {siteName: string}) {
   return (
@@ -38,40 +70,37 @@ export function SupportPage({siteName}: {siteName: string}) {
         exclusive benefits.
       </p>
       <div className={'row'}>
-        <div className={SUPPORT_TYPE}>
-          <h3>Arithmetic</h3>
-          <ul>
-            <li>Free entry to our centres in London and Leeds</li>
-            <li>Free entry to all public talks and events</li>
-          </ul>
-          <a href={'https://lovegiving.co.uk/maths-world-uk'} target={'_blank'}>
-            Join for £250 <span>/year</span>
-          </a>
-        </div>
-        <div className={SUPPORT_TYPE}>
-          <h3>Geometric</h3>
-          <ul>
-            <li>All benefits from the Arithmetic tier</li>
-            <li>Invitation to exclusive events for supporters</li>
-            <li>Receive a limited edition T-shirt and mug</li>
-            <li>Feature on our website in a list of all supporters</li>
-          </ul>
-          <a href={'https://lovegiving.co.uk/maths-world-uk'} target={'_blank'}>
-            Join for £2,000 <span>/year</span>
-          </a>
-        </div>
-        <div className={SUPPORT_TYPE}>
-          <h3>Exponential</h3>
-          <ul>
-            <li>All benefits from the previous two tiers</li>
-            <li>Free entry to our centres for you and up to 5 guests</li>
-            <li>Free visit of a school class once per year</li>
-            <li>Feature on our donor tessellation wall in London</li>
-          </ul>
-          <a href={'https://lovegiving.co.uk/maths-world-uk'} target={'_blank'}>
-            Join for £5,000 <span>/year</span>
-          </a>
-        </div>
+        <Tier
+          index={0}
+          title={'Arithmetic'}
+          join={'£250'}
+          benefits={[
+            'Free entry to our centres in London and Leeds',
+            'Free entry to all public talks and events',
+          ]}
+        />
+        <Tier
+          index={1}
+          title={'Geometric'}
+          join={'£2,000'}
+          benefits={[
+            'All benefits from the Arithmetic tier',
+            'Invitation to exclusive events for supporters',
+            'Receive a limited edition T-shirt and mug',
+            'Feature on our website in a list of all supporters',
+          ]}
+        />
+        <Tier
+          index={2}
+          title={'Exponential'}
+          join={'£5,000'}
+          benefits={[
+            'All benefits from the previous two tiers',
+            'Free entry to our centres for you and up to 5 guests',
+            'Free visit of a school class once per year',
+            'Feature on our donor tessellation wall in London',
+          ]}
+        />
       </div>
 
       <h2>Corporate Sponsorship</h2>
@@ -86,36 +115,39 @@ export function SupportPage({siteName}: {siteName: string}) {
         other ideas how your organisation could support us.
       </p>
       <div className={'row'}>
-        <div className={SUPPORT_TYPE}>
-          <h3>Prismatic</h3>
-          <p>£25,000 per year</p>
-          <ul>
-            <li>Use the MathsWorld branding on your website or social media</li>
-            <li>Feature on our donor tessellation wall in London</li>
-            <li>Inclusion of your logo on the MathsWorld website</li>
-            <li>50 tickets for employees and their families</li>
-          </ul>
-        </div>
-        <div className={SUPPORT_TYPE}>
-          <h3>Archimedean</h3>
-          <p>£50,000 per year</p>
-          <ul>
-            <li>All benefits from the Prismatic tier</li>
-            <li>Host two events per year at MathsWorld London</li>
-            <li>Invitation to high profile donor events</li>
-            <li>100 tickets for employees and their families</li>
-          </ul>
-        </div>
-        <div className={SUPPORT_TYPE}>
-          <h3>Platonic</h3>
-          <p>£100,000 per year</p>
-          <ul>
-            <li>All benefits from the previous two tiers</li>
-            <li>Two exhibits or events per year named after your organisation</li>
-            <li>Use of MathsWorld for a further two events</li>
-            <li>Collaboration on joint events in UK location of your choice</li>
-          </ul>
-        </div>
+        <Tier
+          index={0}
+          title={'Prismatic'}
+          price={'£25,000 per year'}
+          benefits={[
+            'Use the MathsWorld branding on your website or social media',
+            'Feature on our donor tessellation wall in London',
+            'Inclusion of your logo on the MathsWorld website',
+            '50 tickets for employees and their families',
+          ]}
+        />
+        <Tier
+          index={1}
+          title={'Archimedean'}
+          price={'£50,000 per year'}
+          benefits={[
+            'All benefits from the Prismatic tier',
+            'Host two events per year at MathsWorld London',
+            'Invitation to high profile donor events',
+            '100 tickets for employees and their families',
+          ]}
+        />
+        <Tier
+          index={2}
+          title={'Platonic'}
+          price={'£100,000 per year'}
+          benefits={[
+            'All benefits from the previous two tiers',
+            'Two exhibits or events per year named after your organisation',
+            'Use of MathsWorld for a further two events',
+            'Collaboration on joint events in UK location of your choice',
+          ]}
+        />
       </div>
       <p>
         <em>

@@ -21,7 +21,7 @@ type FooterProps = {
 
 export function Footer({showSponsorLogos = true, socials = SITES.london.socials}: FooterProps) {
   return (
-    <footer className="mx-auto mt-20 max-w-[860px] border-t-2 border-[color-mix(in_srgb,currentColor,transparent_80%)] p-5 text-center text-[1rem]">
+    <footer className="mx-auto mt-20 max-w-page border-t-2 border-current/20 p-5 text-center text-base">
       <p>
         MathsWorldUK is registered in England and Wales as charity #1155010 and company #8370409.
         <br />
@@ -30,7 +30,7 @@ export function Footer({showSponsorLogos = true, socials = SITES.london.socials}
       {showSponsorLogos && (
         <div className="my-4 flex flex-wrap justify-center gap-5">
           {SPONSORS.map((s) => (
-            <a href={s.link} key={s.id} style={{width: s.wide ? '108px' : '72px'}}>
+            <a href={s.link} key={s.id} className={s.wide ? 'w-27' : 'w-18'}>
               <Image
                 src={`/images/sponsors/${s.id}.png`}
                 alt={s.name}

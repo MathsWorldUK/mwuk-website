@@ -1,8 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {SECTIONS_LINK} from './sections-styles';
+import {SidebarLink} from './sidebar';
 
 export interface SidebarNavLink {
   href: string;
@@ -21,21 +20,9 @@ const normalizePath = (path: string) => {
 export function SidebarNav({links}: SidebarNavProps) {
   const pathname = normalizePath(usePathname() ?? '/');
 
-  return (
-    <nav>
-      {links.map((link) => {
-        const isActive = pathname === normalizePath(link.href);
-
-        return (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={SECTIONS_LINK + (isActive ? ' active' : '')}
-            aria-current={isActive ? 'page' : undefined}>
-            {link.label}
-          </Link>
-        );
-      })}
-    </nav>
-  );
+  return links.map((link) => (
+    <SidebarLink key={link.href} href={link.href} active={pathname === normalizePath(link.href)}>
+      {link.label}
+    </SidebarLink>
+  ));
 }

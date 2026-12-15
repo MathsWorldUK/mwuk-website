@@ -1,7 +1,6 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import {getAllNews} from '@repo/data/datocms';
-import {SECTIONS, SECTIONS_BODY, SECTIONS_LINK} from '@repo/ui/sections-styles';
+import {SidebarLayout, SidebarLink} from '@repo/ui/sidebar';
 
 export default async function NewsLayout({children}: {children: React.ReactNode}) {
   const news = await getAllNews();
@@ -18,16 +17,14 @@ export default async function NewsLayout({children}: {children: React.ReactNode}
       />
       <h1 className={'fill'}>News</h1>
 
-      <div className={SECTIONS}>
-        <nav>
-          {news.map((news) => (
-            <Link key={news.slug} href={`/news/${news.slug}`} className={SECTIONS_LINK}>
-              {news.title}
-            </Link>
-          ))}
-        </nav>
-        <div className={SECTIONS_BODY}>{children}</div>
-      </div>
+      <SidebarLayout
+        nav={news.map((news) => (
+          <SidebarLink key={news.slug} href={`/news/${news.slug}`}>
+            {news.title}
+          </SidebarLink>
+        ))}>
+        {children}
+      </SidebarLayout>
     </div>
   );
 }

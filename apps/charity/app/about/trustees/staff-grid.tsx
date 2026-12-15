@@ -8,65 +8,70 @@ interface StaffListProps {
   people: DatoTrustee[];
 }
 
-const ROLE = 'm-0 text-[0.9rem] text-[#666]';
+function StaffCard({person, onClick}: {person: DatoTrustee; onClick: () => void}) {
+  return (
+    <button
+      className="w-50 rounded-xl p-4 text-center transition hover:bg-p1/20 focus:bg-p1/20"
+      onClick={onClick}>
+      <Image
+        src={person.picture?.url || ''}
+        alt={person.picture?.alt || person.name}
+        width={168}
+        height={168}
+        className="block size-42 rounded-full object-cover"
+      />
+      <h3 className="mt-2 mb-1 text-lg leading-tight">{person.name}</h3>
+      <p className="m-0 text-sm text-neutral-500">{person.role}</p>
+    </button>
+  );
+}
 
 export default function StaffGrid({people}: StaffListProps) {
-  const [selectedStaff, setSelectedStaff] = useState<DatoTrustee | null>(null);
+  const [selected, setSelected] = useState<DatoTrustee | null>(null);
+  const close = () => setSelected(null);
 
   return (
     <>
       <div className={'row items-start gap-0'}>
-        {people.map((trustee) => (
-          <button
-            key={trustee.name}
-            className="w-[200px] cursor-pointer rounded-xl p-4 text-center transition-[background] duration-200 hover:bg-[color-mix(in_srgb,var(--p1)_20%,transparent)] focus:bg-[color-mix(in_srgb,var(--p1)_20%,transparent)] [&_h3]:mt-2 [&_h3]:mb-1 [&_h3]:text-[1.1rem] [&_h3]:leading-[1.2] [&_img]:block [&_img]:size-[168px] [&_img]:rounded-[50%] [&_img]:object-cover"
-            onClick={() => setSelectedStaff(trustee)}>
-            <Image
-              src={trustee.picture?.url || ''}
-              alt={trustee.picture?.alt || trustee.name}
-              width={100}
-              height={100}
-            />
-            <h3>{trustee.name}</h3>
-            <p className={ROLE}>{trustee.role}</p>
-          </button>
+        {people.map((person) => (
+          <StaffCard key={person.name} person={person} onClick={() => setSelected(person)} />
         ))}
       </div>
 
-      {selectedStaff && (
+      {selected && (
         <div
-          className="fixed inset-0 z-1000 flex animate-fade-in items-center justify-center bg-[rgba(0,0,0,0.75)] p-4"
-          onClick={() => setSelectedStaff(null)}>
+          className="fixed inset-0 z-1000 flex animate-fade-in items-center justify-center bg-black/75 p-4"
+          onClick={close}>
           <div
-            className="relative max-h-[90vh] w-full max-w-[700px] animate-slide-up overflow-y-auto rounded-lg bg-white p-8 max-[641px]:p-6"
+            className="relative max-h-[90vh] w-full max-w-175 animate-slide-up overflow-y-auto rounded-lg bg-white p-8 max-sm:p-6"
             onClick={(e) => e.stopPropagation()}>
             <button
-              className="absolute top-4 right-4 flex size-10 cursor-pointer items-center justify-center rounded-[50%] border-none bg-transparent p-2 text-[2rem] leading-none text-[#999] transition-all duration-200 hover:bg-[#f0f0f0] hover:text-[#333]"
-              onClick={() => setSelectedStaff(null)}
+              className="absolute top-4 right-4 flex size-10 items-center justify-center rounded-full text-3xl text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700"
+              onClick={close}
               aria-label="Close">
               ×
             </button>
-            <div className="mb-8 flex items-center gap-6 max-[641px]:flex-col max-[641px]:text-center [&_h2]:mt-0 [&_h2]:mb-2">
-              <div className="size-[120px] shrink-0">
-                {selectedStaff.picture ? (
+            <div className="mb-8 flex items-center gap-6 max-sm:flex-col max-sm:text-center">
+              <div className="size-30 shrink-0">
+                {selected.picture ? (
                   <Image
-                    src={selectedStaff.picture.url}
-                    alt={selectedStaff.picture.alt || selectedStaff.name}
+                    src={selected.picture.url}
+                    alt={selected.picture.alt || selected.name}
                     width={120}
                     height={120}
                   />
                 ) : (
-                  <div>{selectedStaff.name.charAt(0)}</div>
+                  selected.name.charAt(0)
                 )}
               </div>
               <div>
-                <h2>{selectedStaff.name}</h2>
-                <p className="m-0 text-[1rem] text-[#666]">{selectedStaff.role}</p>
+                <h2 className="mt-0 mb-2">{selected.name}</h2>
+                <p className="m-0 text-base text-neutral-500">{selected.role}</p>
               </div>
             </div>
             <div
-              className="leading-[1.6] [&_h3]:mt-6 [&_h3]:mb-4 [&_p]:my-4 [&_ul]:mx-0 [&_ul]:my-4 [&_ul]:pl-6"
-              dangerouslySetInnerHTML={{__html: selectedStaff.bio}}
+              className="[&_h3]:mt-6 [&_h3]:mb-4 [&_p]:my-4 [&_ul]:my-4 [&_ul]:ml-6"
+              dangerouslySetInnerHTML={{__html: selected.bio}}
             />
           </div>
         </div>

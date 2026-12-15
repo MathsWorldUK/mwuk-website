@@ -24,7 +24,7 @@ export function Hero() {
           style={{gridArea: i.grid}}
           key={i.id}>
           <div
-            className="size-full bg-cover transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-5"
+            className="size-full bg-cover transition group-hover:scale-110 group-hover:-rotate-5"
             style={{
               backgroundImage: `url(/images/hero1/hero-${i.id}.jpg)`,
             }}></div>

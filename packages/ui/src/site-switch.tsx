@@ -1,34 +1,56 @@
 import Image from 'next/image';
 
-const SWITCH = [
-  'flex justify-center whitespace-nowrap bg-black text-[14px] font-semibold text-white [font-stretch:95%]',
-  '[&_a]:mx-0.5 [&_a]:block [&_a]:h-8 [&_a]:px-1.5 [&_a]:leading-8 [&_a]:transition-[background] [&_a]:duration-200',
-  '[&_a:hover]:bg-[rgba(255,255,255,0.25)] [&_a:focus]:bg-[rgba(255,255,255,0.25)]',
-  '[&_img]:float-left [&_img]:mr-1 [&_img]:block',
-  'max-[591px]:text-[10px] max-[591px]:[&_span]:hidden',
-  'max-[591px]:[&_a]:h-[42px] max-[591px]:[&_a]:w-16 max-[591px]:[&_a]:p-0 max-[591px]:[&_a]:text-center max-[591px]:[&_a]:leading-[14px]',
-  'max-[591px]:[&_img]:float-none max-[591px]:[&_img]:mx-auto max-[591px]:[&_img]:my-0 max-[591px]:[&_img]:size-[26px]',
-].join(' ');
+interface SwitchLinkProps {
+  href: string;
+  icon: string;
+  /** Shown only on wider screens. */
+  prefix?: string;
+  name: string;
+}
+
+function SwitchLink({href, icon, prefix, name}: SwitchLinkProps) {
+  return (
+    <a
+      href={href}
+      className="mx-0.5 block h-8 px-1.5 leading-8 transition hover:bg-white/25 focus:bg-white/25 max-sm:h-10.5 max-sm:w-16 max-sm:px-0 max-sm:text-center max-sm:leading-3.5">
+      <Image
+        src={icon}
+        alt={''}
+        width={32}
+        height={32}
+        className="float-left mr-1 block max-sm:float-none max-sm:mx-auto max-sm:size-6.5"
+      />
+      {prefix && <span className="max-sm:hidden">{prefix} </span>}
+      {name}
+    </a>
+  );
+}
 
 export function SiteSwitch() {
   return (
-    <header className={SWITCH}>
-      <a href={'https://mathsworld.com'}>
-        <Image src={'/images/switcher/london.svg'} alt={''} width={32} height={32} />
-        <span>MathsWorld </span>London
-      </a>
-      <a href={'https://mathscity.co.uk'}>
-        <Image src={'/images/switcher/leeds.png'} alt={''} width={32} height={32} />
-        <span>MathsCity </span>Leeds
-      </a>
-      <a href={'https://www.cityofmaths.co.uk'}>
-        <Image src={'/images/switcher/city.svg'} alt={''} width={32} height={32} />
-        City of Maths
-      </a>
-      <a href={'https://about.mathsworld.com'}>
-        <Image src={'/images/switcher/charity.svg'} alt={''} width={32} height={32} />
-        Charity
-      </a>
+    <header className="flex justify-center bg-black text-sm font-semibold whitespace-nowrap text-white max-sm:text-[10px]">
+      <SwitchLink
+        href={'https://mathsworld.com'}
+        icon={'/images/switcher/london.svg'}
+        prefix={'MathsWorld'}
+        name={'London'}
+      />
+      <SwitchLink
+        href={'https://mathscity.co.uk'}
+        icon={'/images/switcher/leeds.png'}
+        prefix={'MathsCity'}
+        name={'Leeds'}
+      />
+      <SwitchLink
+        href={'https://www.cityofmaths.co.uk'}
+        icon={'/images/switcher/city.svg'}
+        name={'City of Maths'}
+      />
+      <SwitchLink
+        href={'https://about.mathsworld.com'}
+        icon={'/images/switcher/charity.svg'}
+        name={'Charity'}
+      />
     </header>
   );
 }

@@ -6,7 +6,6 @@
     "./*.css": "./src/*.css",
     "./*.svg": "./src/*.svg",
     "./sites": "./src/sites.ts",
-    "./sections-styles": "./src/sections-styles.ts",
     "./*": "./src/*.tsx"
   },
   "scripts": {

@@ -1,5 +1,5 @@
 import {Hero} from '@repo/ui/hero';
-import {HomePage, LocationMap, MathsQuote, Testimonials} from '@repo/ui/home';
+import {HomePage, LocationMap, MathsQuote, TESTIMONIALS, Testimonials} from '@repo/ui/home';
 
 export default function Home() {
   return (
@@ -43,32 +43,7 @@ export default function Home() {
         us.
       </p>
       <h2 className={'fill green'}>What People say</h2>
-      <Testimonials
-        items={[
-          {
-            quote: 'Huge new attraction',
-            source: 'The Sun',
-            logo: '/images/sun.png',
-            url: 'https://www.thesun.co.uk/travel/36922051/uk-attraction-rivals-science-natural-history-museums/',
-          },
-          {
-            quote: 'Wholesome new attraction for number-loving youngsters',
-            source: 'Timeout London',
-            logo: '/images/timeout.png',
-            url: 'https://www.timeout.com/london/kids/mathsworld',
-          },
-          {
-            quote: 'Exciting new discovery centre will challenge, intrigue, and delight',
-            source: 'Secret London',
-            url: 'https://secretldn.com/mathsworld-immersive-maths-museum-discovery-centre/',
-          },
-          {quote: 'Amazing new centre. Will definitely return', source: 'Wendy'},
-          {
-            quote: 'Absolutely wonderful space. [The kids] spent hours immersed in the activities',
-            source: 'Nelly',
-          },
-        ]}
-      />
+      <Testimonials items={TESTIMONIALS} />
       <MathsQuote
         quote={
           'Mathematics has beauty and romance. It’s not a boring place to be, the mathematical world. It’s an extraordinary place; it’s worth spending time there.'
