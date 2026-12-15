@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import styles from './footer.module.css';
 import Image from 'next/image';
 import {SITES} from './sites';
 
@@ -22,17 +21,23 @@ type FooterProps = {
 
 export function Footer({showSponsorLogos = true, socials = SITES.london.socials}: FooterProps) {
   return (
-    <footer className={styles.footer}>
+    <footer className="mx-auto mt-20 max-w-[860px] border-t-2 border-[color-mix(in_srgb,currentColor,transparent_80%)] p-5 text-center text-[1rem]">
       <p>
         MathsWorldUK is registered in England and Wales as charity #1155010 and company #8370409.
         <br />
         <Link href="/terms">Website Terms and Conditions</Link>
       </p>
       {showSponsorLogos && (
-        <div className={styles.sponsors}>
+        <div className="my-4 flex flex-wrap justify-center gap-5">
           {SPONSORS.map((s) => (
             <a href={s.link} key={s.id} style={{width: s.wide ? '108px' : '72px'}}>
-              <Image src={`/images/sponsors/${s.id}.png`} alt={s.name} width={s.wide ? 108: 72} height={72} />
+              <Image
+                src={`/images/sponsors/${s.id}.png`}
+                alt={s.name}
+                width={s.wide ? 108 : 72}
+                height={72}
+                className="block h-auto max-w-full"
+              />
             </a>
           ))}
         </div>

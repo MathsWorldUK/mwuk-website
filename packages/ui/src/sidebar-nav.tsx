@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import styles from './sections.module.css';
+import {SECTIONS_LINK} from './sections-styles';
 
 export interface SidebarNavLink {
   href: string;
@@ -30,7 +30,7 @@ export function SidebarNav({links}: SidebarNavProps) {
           <Link
             key={link.href}
             href={link.href}
-            className={isActive ? styles.active : undefined}
+            className={SECTIONS_LINK + (isActive ? ' active' : '')}
             aria-current={isActive ? 'page' : undefined}>
             {link.label}
           </Link>

@@ -1,7 +1,7 @@
 'use client';
 
 import {useState, useEffect} from 'react';
-import styles from './sections.module.css';
+import {SECTIONS, SECTIONS_BODY, SECTIONS_LINK} from './sections-styles';
 
 type Section = {
   id: string;
@@ -46,18 +46,18 @@ export default function Sections({children, sections}: SectionsProps) {
   };
 
   return (
-    <div className={styles.sections}>
+    <div className={SECTIONS}>
       <nav>
         {sections.map((section) => (
           <button
             key={section.id}
-            className={activeSection === section.id ? styles.active : ''}
+            className={SECTIONS_LINK + (activeSection === section.id ? ' active' : '')}
             onClick={() => scrollToSection(section.id)}>
             {section.title}
           </button>
         ))}
       </nav>
-      <div className={styles.body}>{children}</div>
+      <div className={SECTIONS_BODY}>{children}</div>
     </div>
   );
 }

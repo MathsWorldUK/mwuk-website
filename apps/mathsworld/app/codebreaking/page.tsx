@@ -1,7 +1,6 @@
 'use client';
 import Image from 'next/image';
 import {useState} from 'react';
-import styles from './page.module.css';
 
 const ANIMALS = [
   'badger',
@@ -68,7 +67,10 @@ export default function Events() {
         {ANIMALS.map((animal) => (
           <div
             key={animal}
-            className={`${styles.animal} ${checkedAnimals.has(animal) ? styles.checked : ''}`}
+            className={
+              'relative cursor-pointer rounded-lg border-[3px] border-[#aaa] transition-[background,opacity] duration-200 [&_img]:block [&_img]:rounded-lg [&_img]:mix-blend-multiply ' +
+              (checkedAnimals.has(animal) ? 'bg-[#aaa] opacity-50' : 'bg-white')
+            }
             onClick={() => toggleAnimal(animal)}>
             <Image
               src={`/images/codebreaking/${animal}.png`}
@@ -76,8 +78,16 @@ export default function Events() {
               width={150}
               height={150}
             />
-            <div className={styles.title}>{toTitleCase(animal)}</div>
-            <div className={styles.checkbox}></div>
+            <div className="mx-0 mt-[-20px] mb-[5px] text-center font-bold">
+              {toTitleCase(animal)}
+            </div>
+            <div
+              className={
+                'absolute top-1.5 right-1.5 size-5 rounded-[20px] border-2 bg-white ' +
+                (checkedAnimals.has(animal)
+                  ? "border-white text-center text-[14px] leading-4 font-bold text-[#aaa] after:content-['✓']"
+                  : 'border-[#aaa]')
+              }></div>
           </div>
         ))}
       </div>

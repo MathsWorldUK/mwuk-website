@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {formatDate, markdown} from '@repo/data/utilities';
 import {getEvent, getEvents} from '@repo/data/datocms';
-import styles from '../tiles.module.css';
+import {BACK_LINK, BUTTON, LEFT_THUMB, PROPERTIES} from './tiles';
 import CalendarIcon from '../icons/events.svg';
 import AudienceIcon from '../icons/audience.svg';
 import BackIcon from '../icons/back.svg';
@@ -31,7 +31,7 @@ export async function EventPage({site, params}: EventPageProps) {
   return (
     <div>
       <title>{`${event.title} – ${SITES[site].name}`}</title>
-      <Link href="/events" className={styles.backLink}>
+      <Link href="/events" className={BACK_LINK}>
         <BackIcon /> All Events
       </Link>
       <h1>{event.title}</h1>
@@ -39,7 +39,7 @@ export async function EventPage({site, params}: EventPageProps) {
       <div className={'row'}>
         <div style={{width: '240px'}}>
           <Image
-            className={styles.leftThumb}
+            className={LEFT_THUMB}
             src={event.image?.url || ''}
             alt={event.image?.alt || event.title}
             width="240"
@@ -48,12 +48,10 @@ export async function EventPage({site, params}: EventPageProps) {
           />
         </div>
         <div className={'grow'}>
-          <div className={styles.properties}>
+          <div className={PROPERTIES}>
             <div>
               <CalendarIcon />
-              <time dateTime={event.date} className={styles.eventMeta}>
-                {formatDate(event)}
-              </time>
+              <time dateTime={event.date}>{formatDate(event)}</time>
             </div>
             {event.audience ? (
               <div>
@@ -66,7 +64,7 @@ export async function EventPage({site, params}: EventPageProps) {
           </div>
           <div dangerouslySetInnerHTML={{__html: markdown(event.description)}} />
           {event.tickets ? (
-            <a className={styles.btn} href={event.tickets} target={'_blank'}>
+            <a className={BUTTON} href={event.tickets} target={'_blank'}>
               <TicketIcon /> Get Tickets
             </a>
           ) : (

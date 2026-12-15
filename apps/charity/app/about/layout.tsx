@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import {SidebarNav} from '@repo/ui/sidebar-nav';
-import styles from '@repo/ui/sections.module.css';
+import {SECTIONS, SECTIONS_BODY} from '@repo/ui/sections-styles';
 
 const links = [
   {href: '/about', label: 'Our Mission'},
@@ -23,9 +23,9 @@ export default function AboutLayout({children}: {children: React.ReactNode}) {
       />
       <h1 className={'fill'}>About MathsWorld</h1>
 
-      <div className={styles.sections}>
+      <div className={SECTIONS}>
         <SidebarNav links={links} />
-        <div className={styles.body}>{children}</div>
+        <div className={SECTIONS_BODY}>{children}</div>
       </div>
     </div>
   );

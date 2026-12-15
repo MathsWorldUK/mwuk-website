@@ -1,7 +1,6 @@
 import type {Metadata} from 'next';
 import Image from 'next/image';
 import Sections from '@repo/ui/sections';
-import styles from './page.module.css';
 
 export const metadata: Metadata = {
   title: 'Capital Campaign | MathsWorld London',
@@ -35,24 +34,51 @@ const museums = [
   },
 ];
 
+const PAGE = [
+  '[--p1:#0a89e6] [--p2:#e2176d] [--p3:#ffb700] [--p4:#8ed927] [--p5:#a74df0]',
+  '[&_h1]:mx-auto [&_h1]:max-w-[560px]',
+  '[&_:is(p,ul,ol)_strong]:text-p1 [&_:is(p,ul,ol)_strong.red]:text-p2',
+  '[&_figure]:my-6 [&_figure_img]:mx-auto [&_figure_img]:my-0 [&_figure_img]:block [&_figure_img]:h-auto [&_figure_img]:w-full',
+  '[&_figcaption]:text-center [&_figcaption]:text-[0.85rem] [&_figcaption]:text-[#666]',
+  '[&_section_img]:rounded-xl',
+  '[&_blockquote]:mx-auto [&_blockquote]:my-8 [&_blockquote]:bg-none [&_blockquote]:text-[1.3rem] [&_blockquote]:font-normal [&_blockquote]:text-[#999] [&_blockquote]:italic',
+  '[&_blockquote_p]:mb-[0.3rem] [&_blockquote_p]:leading-[1.25]',
+  '[&_cite]:block [&_cite]:text-[0.9rem] [&_cite]:not-italic',
+].join(' ');
+
+const SECTION = 'scroll-mt-8';
+const RATING =
+  '-mt-2 text-[1rem] text-[#747474] [&_span]:mr-2 [&_span]:tracking-[0.04em] [&_span]:text-[#ffae00]';
+const METRIC =
+  'w-[160px] rounded-xl bg-[linear-gradient(140deg,var(--p2),var(--p5))] py-4 text-center text-[0.9rem] leading-[1.2] text-white [&_strong]:block [&_strong]:text-[1.6rem]';
+const BENEFIT =
+  '-mt-2.5 w-[120px] text-center text-[0.9rem] font-bold text-p1 [&_img]:mx-auto [&_img]:my-0 [&_img]:block';
+const MUSEUM =
+  'block w-[120px] text-center text-[0.95rem] [&_img]:mb-2 [&_img]:block [&_img]:h-auto [&_span]:block [&_span]:text-[0.8rem] [&_span]:text-[#666]';
+const GALLERY = 'mx-auto my-6 grid grid-cols-[repeat(3,1fr)] gap-4 [&_img]:h-auto [&_img]:w-full';
+const SPONSORSHIP =
+  'w-[120px] rounded-xl bg-[linear-gradient(140deg,var(--p1),var(--p5))] py-4 text-center text-[0.9rem] leading-[1.2] text-white [&_strong]:block [&_strong]:text-[1.5rem]';
+
 export default function CapitalCampaign() {
   return (
-    <div className={styles.page}>
+    <div className={PAGE}>
       <Image
         src={'/capital-campaign/banner.jpg'}
-        className={'hero ' + styles.hero}
+        className={'hero aspect-[82/43]'}
         alt={''}
         width={820}
         height={430}
       />
 
       <h1 className={'fill purple'}>
-        <span className={styles.eyebrow}>£5M+ Capital Campaign</span>
+        <span className="mb-2 block bg-[linear-gradient(26deg,var(--p2)_0%,var(--p3)_100%)] bg-clip-text text-[1.8rem] text-transparent">
+          £5M+ Capital Campaign
+        </span>
         Creating a world-class home for mathematics
       </h1>
 
       <Sections sections={sections}>
-        <section id="journey" className={styles.section}>
+        <section id="journey" className={SECTION}>
           <h2 style={{marginTop: 0}}>Our Journey So Far</h2>
           <p>
             MathsWorld is a registered charity that aims to change the perception of mathematics in
@@ -74,7 +100,7 @@ export default function CapitalCampaign() {
                 Opened in October 2021 in the Trinity Shopping Centre. We welcomed over 50,000
                 visitors before moving to a new location in 2025.
               </p>
-              <p className={styles.rating}>
+              <p className={RATING}>
                 <span>★★★★☆</span> 4.5 on Google (175 reviews)
               </p>
             </div>
@@ -96,7 +122,7 @@ export default function CapitalCampaign() {
                 home to over 40 interactive exhibits. In the first year we’ve welcomed 50,000
                 visitors.
               </p>
-              <p className={styles.rating}>
+              <p className={RATING}>
                 <span>★★★★★</span> 4.8 on Google (158 reviews)
               </p>
             </div>
@@ -138,7 +164,7 @@ export default function CapitalCampaign() {
           </p>
         </section>
 
-        <section id="vision" className={styles.section}>
+        <section id="vision" className={SECTION}>
           <h2>Our Vision</h2>
           <p>
             We are now planning the next chapter of MathsWorld, when our current London lease ends
@@ -146,15 +172,15 @@ export default function CapitalCampaign() {
             location.
           </p>
           <div className="row">
-            <div className={styles.metric}>
+            <div className={METRIC}>
               <strong>2,000 m²</strong>
               Total area
             </div>
-            <div className={styles.metric}>
+            <div className={METRIC}>
               <strong>100,000</strong>
               Annual visitors
             </div>
-            <div className={styles.metric}>
+            <div className={METRIC}>
               <strong>£5M+</strong>
               Fundraising target
             </div>
@@ -171,19 +197,19 @@ export default function CapitalCampaign() {
             both its reach and impact.
           </p>
           <div className="row">
-            <div className={styles.benefit}>
+            <div className={BENEFIT}>
               <Image src="/capital-campaign/lightbulb.svg" alt={''} width={80} height={80} />
               Educational and social impact
             </div>
-            <div className={styles.benefit}>
+            <div className={BENEFIT}>
               <Image src="/capital-campaign/museum.svg" alt={''} width={80} height={80} />
               Iconic London visitor attraction
             </div>
-            <div className={styles.benefit}>
+            <div className={BENEFIT}>
               <Image src="/capital-campaign/bag.svg" alt={''} width={80} height={80} />
               School visit destination
             </div>
-            <div className={styles.benefit}>
+            <div className={BENEFIT}>
               <Image src="/capital-campaign/puzzle.svg" alt={''} width={80} height={80} />
               Community and event space
             </div>
@@ -204,7 +230,7 @@ export default function CapitalCampaign() {
           </p>
         </section>
 
-        <section id="why-maths" className={styles.section}>
+        <section id="why-maths" className={SECTION}>
           <h2>Why Mathematics Matters</h2>
           <p>
             Mathematics is fundamental to almost everything we do: technology, AI, engineering,
@@ -240,7 +266,7 @@ export default function CapitalCampaign() {
 
           <div className="row">
             {museums.map((museum) => (
-              <div key={museum.name} className={styles.museum}>
+              <div key={museum.name} className={MUSEUM}>
                 <Image src={museum.image} alt={''} width={120} height={120} />
                 <strong>{museum.name}</strong>
                 <span>{museum.place}</span>
@@ -249,7 +275,7 @@ export default function CapitalCampaign() {
           </div>
         </section>
 
-        <section id="why-museums" className={styles.section}>
+        <section id="why-museums" className={SECTION}>
           <h2>Why Hands-on Museums Matter</h2>
           <p>
             There are many ways to engage people in mathematical thinking – from the school
@@ -299,7 +325,7 @@ export default function CapitalCampaign() {
           </p>
         </section>
 
-        <section id="experience" className={styles.section}>
+        <section id="experience" className={SECTION}>
           <h2>The MathsWorld Experience</h2>
           <p>
             Our exhibits will be organised into <strong>themed zones</strong> to show many different
@@ -328,7 +354,7 @@ export default function CapitalCampaign() {
             step-free access throughout, alongside audio-described guides and tactile markers.
           </p>
 
-          <div className={styles.gallery}>
+          <div className={GALLERY}>
             {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
               <Image
                 key={i}
@@ -359,7 +385,7 @@ export default function CapitalCampaign() {
           </ul>
         </section>
 
-        <section id="business-plan" className={styles.section}>
+        <section id="business-plan" className={SECTION}>
           <h2>Business Plan Outline</h2>
           <p>
             We are currently searching for suitable properties in London, with rates of around
@@ -431,7 +457,7 @@ export default function CapitalCampaign() {
           </p>
         </section>
 
-        <section id="support" className={styles.section}>
+        <section id="support" className={SECTION}>
           <h2>How to Support Us</h2>
           <p>
             MathsWorld is a unique opportunity to play a{' '}
@@ -466,19 +492,19 @@ export default function CapitalCampaign() {
             with a five-year commitment:
           </p>
           <div className="row">
-            <div className={styles.sponsorship}>
+            <div className={SPONSORSHIP}>
               <strong>£50,000</strong>
               Archimedean
             </div>
-            <div className={styles.sponsorship}>
+            <div className={SPONSORSHIP}>
               <strong>£100,000</strong>
               Platonic
             </div>
-            <div className={styles.sponsorship}>
+            <div className={SPONSORSHIP}>
               <strong>£250,000</strong>
               Gaussian
             </div>
-            <div className={styles.sponsorship}>
+            <div className={SPONSORSHIP}>
               <strong>£500,000</strong>
               Newtonian
             </div>
@@ -492,7 +518,7 @@ export default function CapitalCampaign() {
           </p>
         </section>
 
-        <section id="contact" className={`${styles.section}`}>
+        <section id="contact" className={SECTION}>
           <h2>Get in Touch</h2>
           <p>
             CEO, Prof. Katie Chicot: <a href="mailto:ceo@mathsworld.com">ceo@mathsworld.com</a>

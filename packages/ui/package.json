@@ -6,6 +6,7 @@
     "./*.css": "./src/*.css",
     "./*.svg": "./src/*.svg",
     "./sites": "./src/sites.ts",
+    "./sections-styles": "./src/sections-styles.ts",
     "./*": "./src/*.tsx"
   },
   "scripts": {
@@ -24,6 +25,7 @@
   "dependencies": {
     "@repo/data": "*",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.5"
   }
 }
