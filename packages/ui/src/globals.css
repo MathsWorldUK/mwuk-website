@@ -95,7 +95,10 @@
 
   h1 {
     line-height: 1.2;
-    font-size: 2.8rem;
+    font-size: var(--text-4xl);
+    @variant sm {
+      font-size: 2.8rem;
+    }
     text-align: center;
     margin: 2.5rem 0 3rem;
   }
@@ -160,7 +163,10 @@
     font-weight: 600;
     background-image: linear-gradient(26deg, var(--p2) 0%, var(--p3) 100%);
     background-clip: text;
-    font-size: 1.8rem;
+    font-size: var(--text-2xl);
+    @variant sm {
+      font-size: 1.8rem;
+    }
     margin: 3rem auto;
     max-width: 580px;
     p {

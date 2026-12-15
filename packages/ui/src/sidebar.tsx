@@ -1,19 +1,22 @@
 import Link from 'next/link';
 
-/** Two-column layout with a sticky navigation sidebar, hidden on small screens. */
+/**
+ * On phones, the navigation is a row of pills that scrolls sideways above the content.
+ * From `sm` up, it becomes a sticky sidebar next to the content.
+ */
 export function SidebarLayout({nav, children}: {nav: React.ReactNode; children: React.ReactNode}) {
   return (
-    <div className="flex gap-8">
-      <nav className="sticky top-8 h-fit w-45 shrink-0 text-lg max-md:w-37.5 max-sm:hidden">
+    <div className="flex flex-col gap-6 sm:flex-row sm:gap-8">
+      <nav className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:sticky sm:top-8 sm:mx-0 sm:block sm:h-fit sm:w-37.5 sm:shrink-0 sm:px-0 sm:text-lg md:w-45">
         {nav}
       </nav>
-      <div className="grow *:first:mt-0">{children}</div>
+      <div className="min-w-0 grow *:first:mt-0">{children}</div>
     </div>
   );
 }
 
 const itemClass = (active?: boolean) =>
-  `mb-3 block w-full rounded-md px-3 py-2 text-left transition ${
+  `shrink-0 rounded-md px-3 py-2 whitespace-nowrap transition sm:mb-3 sm:block sm:w-full sm:text-left sm:whitespace-normal ${
     active ? 'bg-p1 font-bold text-white' : 'bg-p1/10 hover:bg-p1/50 focus:bg-p1/50'
   }`;
 

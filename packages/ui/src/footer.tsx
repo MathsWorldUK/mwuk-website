@@ -25,7 +25,9 @@ export function Footer({showSponsorLogos = true, socials = SITES.london.socials}
       <p>
         MathsWorldUK is registered in England and Wales as charity #1155010 and company #8370409.
         <br />
-        <Link href="/terms">Website Terms and Conditions</Link>
+        <Link href="/terms" className="inline-block">
+          Website Terms and Conditions
+        </Link>
       </p>
       {showSponsorLogos && (
         <div className="my-4 flex flex-wrap justify-center gap-5">
@@ -47,7 +49,7 @@ export function Footer({showSponsorLogos = true, socials = SITES.london.socials}
         {socials.map((s, i) => (
           <span key={s.url}>
             {i > 0 ? ' • ' : ''}
-            <a href={s.url} target={'_blank'}>
+            <a href={s.url} target={'_blank'} className="inline-block">
               {s.title}
             </a>
           </span>

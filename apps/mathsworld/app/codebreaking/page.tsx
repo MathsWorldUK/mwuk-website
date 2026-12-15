@@ -45,22 +45,23 @@ function toTitleCase(str: string) {
 
 function Animal({name, checked, onClick}: {name: string; checked: boolean; onClick: () => void}) {
   return (
-    <div
-      className={`relative cursor-pointer rounded-lg border-3 border-neutral-400 transition ${checked ? 'bg-neutral-400 opacity-50' : 'bg-white'}`}
+    <button
+      aria-pressed={checked}
+      className={`relative cursor-pointer rounded-lg border-3 p-0 border-neutral-400 transition ${checked ? 'bg-neutral-400 opacity-50' : 'bg-white'}`}
       onClick={onClick}>
       <Image
         src={`/images/codebreaking/${name}.png`}
         alt={name}
         width={150}
         height={150}
-        className="block rounded-lg mix-blend-multiply"
+        className="block h-auto w-full rounded-lg mix-blend-multiply"
       />
-      <div className="-mt-5 mb-1 text-center font-bold">{toTitleCase(name)}</div>
-      <div
+      <span className="-mt-5 mb-1 block text-center font-bold">{toTitleCase(name)}</span>
+      <span
         className={`absolute top-1.5 right-1.5 size-5 rounded-full border-2 bg-white text-center text-sm leading-4 font-bold text-neutral-400 ${checked ? 'border-white' : 'border-neutral-400'}`}>
         {checked && '✓'}
-      </div>
-    </div>
+      </span>
+    </button>
   );
 }
 
@@ -84,7 +85,7 @@ export default function Events() {
       <title>MathsWorld London – Codebreaking Solution</title>
       <h1>Codebreaking</h1>
       <h2 className="text-center">Did you find all these animals?</h2>
-      <div className="row" style={{gap: '1rem'}}>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-4">
         {ANIMALS.map((animal) => (
           <Animal
             key={animal}
