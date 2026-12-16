@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import {formatDate} from '@repo/data/utilities';
 import {getEvents} from '@repo/data/datocms';
-import styles from '../tiles.module.css';
+import {Card} from './tiles';
 import {SITES, Site} from '../sites';
 
 export async function EventsPage({site}: {site: Site}) {
@@ -23,15 +22,13 @@ export async function EventsPage({site}: {site: Site}) {
       ) : (
         <div className={'row'}>
           {events.map((event) => (
-            <Link key={event.slug} href={`/events/${event.slug}`} className={styles.card}>
-              <div
-                className={styles.image}
-                style={{backgroundImage: event.image ? `url(${event.image.url})` : ''}}></div>
-              <div className={styles.content}>
-                <h2>{event.title}</h2>
-                <p className={styles.meta}>{formatDate(event)}</p>
-              </div>
-            </Link>
+            <Card
+              key={event.slug}
+              href={`/events/${event.slug}`}
+              image={event.image?.url}
+              title={event.title}
+              meta={formatDate(event)}
+            />
           ))}
         </div>
       )}

@@ -1,11 +1,8 @@
-import Image from 'next/image';
-import Link from 'next/link';
 import {formatDate, markdown} from '@repo/data/utilities';
 import {getEvent, getEvents} from '@repo/data/datocms';
-import styles from '../tiles.module.css';
+import {DetailPage} from './tiles';
 import CalendarIcon from '../icons/events.svg';
 import AudienceIcon from '../icons/audience.svg';
-import BackIcon from '../icons/back.svg';
 import TicketIcon from '../icons/tickets.svg';
 import {SITES, Site} from '../sites';
 
@@ -29,51 +26,32 @@ export async function EventPage({site, params}: EventPageProps) {
   if (!event) return <div></div>;
 
   return (
-    <div>
+    <DetailPage
+      back={{href: '/events', label: 'All Events'}}
+      title={event.title}
+      image={event.image}>
       <title>{`${event.title} – ${SITES[site].name}`}</title>
-      <Link href="/events" className={styles.backLink}>
-        <BackIcon /> All Events
-      </Link>
-      <h1>{event.title}</h1>
-
-      <div className={'row'}>
-        <div style={{width: '240px'}}>
-          <Image
-            className={styles.leftThumb}
-            src={event.image?.url || ''}
-            alt={event.image?.alt || event.title}
-            width="240"
-            height="240"
-            priority
-          />
+      <div className="mb-4 border-b-2 border-black/20 pb-2 *:mb-2 [&_svg]:mr-1.5 [&_svg]:-mb-1 [&_svg]:inline">
+        <div>
+          <CalendarIcon />
+          <time dateTime={event.date}>{formatDate(event)}</time>
         </div>
-        <div className={'grow'}>
-          <div className={styles.properties}>
-            <div>
-              <CalendarIcon />
-              <time dateTime={event.date} className={styles.eventMeta}>
-                {formatDate(event)}
-              </time>
-            </div>
-            {event.audience ? (
-              <div>
-                <AudienceIcon />
-                {event.audience}
-              </div>
-            ) : (
-              <></>
-            )}
+        {event.audience && (
+          <div>
+            <AudienceIcon />
+            {event.audience}
           </div>
-          <div dangerouslySetInnerHTML={{__html: markdown(event.description)}} />
-          {event.tickets ? (
-            <a className={styles.btn} href={event.tickets} target={'_blank'}>
-              <TicketIcon /> Get Tickets
-            </a>
-          ) : (
-            <></>
-          )}
-        </div>
+        )}
       </div>
-    </div>
+      <div className={'md'} dangerouslySetInnerHTML={{__html: markdown(event.description)}} />
+      {event.tickets && (
+        <a
+          className="block w-fit rounded-full bg-p1 px-4.5 py-2 font-bold text-white transition hover:bg-[color-mix(in_srgb,var(--p1),black_40%)] focus:bg-[color-mix(in_srgb,var(--p1),black_40%)]"
+          href={event.tickets}
+          target={'_blank'}>
+          <TicketIcon className="mr-1 -mb-1 inline fill-white" /> Get Tickets
+        </a>
+      )}
+    </DetailPage>
   );
 }

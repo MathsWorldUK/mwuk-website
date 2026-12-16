@@ -1,5 +1,3 @@
-import styles from './hero.module.css';
-
 const IMAGES = [
   {id: 1, w: 1, h: 1},
   {id: 2, w: 2, h: 2, grid: '1/2/3/4'},
@@ -19,11 +17,14 @@ const IMAGES = [
 
 export function Hero() {
   return (
-    <div className={styles.hero}>
+    <div className="mt-12 mb-20 grid grid-cols-[repeat(7,100px)] grid-rows-[repeat(4,100px)] gap-5 max-[871px]:grid-cols-[repeat(7,11vw)] max-[871px]:grid-rows-[repeat(4,11vw)] max-[871px]:gap-[2.2vw]">
       {IMAGES.map((i) => (
-        <div className={styles.outer + ' tile'} style={{gridArea: i.grid}} key={i.id}>
+        <div
+          className="group tile overflow-hidden max-[871px]:rounded-[2.2vw]"
+          style={{gridArea: i.grid}}
+          key={i.id}>
           <div
-            className={styles.inner}
+            className="size-full bg-cover transition group-hover:scale-110 group-hover:-rotate-5"
             style={{
               backgroundImage: `url(/images/hero1/hero-${i.id}.jpg)`,
             }}></div>

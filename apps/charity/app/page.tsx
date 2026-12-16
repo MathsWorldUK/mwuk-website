@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import styles from './page.module.css';
+import {MathsQuote, TESTIMONIALS, Testimonials} from '@repo/ui/home';
 
 const HEX =
   'M254.6,68.6c4.6,3,7.5,8,7.8,13.5v133.5c-.3,5.5-3.2,10.5-7.8,13.5l-115.6,66.7c-4.9,2.5-10.7,2.5-15.6,0L7.8,229.1c-4.6-3-7.5-8-7.8-13.5V82.1c.3-5.5,3.2-10.5,7.8-13.5L123.4,1.9c4.9-2.5,10.7-2.5,15.6,0l115.6,66.7Z';
@@ -11,6 +11,20 @@ const TRAPEZIUM =
   'M246.4,138.8c4.3,2.5,4.3,6.5,0,9l-107.4,62c-4.9,2.5-10.7,2.5-15.6,0L7.8,143.1C3.2,140.1.3,135.1,0,129.6V5.6C0,.6,3.5-1.4,7.8,1.1l238.6,137.8Z';
 const TRIANGLE =
   'M3.2,58.3c-4.3,2.5-4.3,6.5,0,9l99.2,57.3c4.3,2.5,7.8.4,7.8-4.5V5.6c0-4.9-3.5-7-7.8-4.5L3.2,58.3Z';
+
+function Project(props: {href: string; image: string; title: string; date: string; text: string}) {
+  return (
+    <a
+      href={props.href}
+      className="-m-3 w-68.5 rounded-3xl p-3 text-center transition hover:bg-p1/20 focus:bg-p1/20">
+      <Image src={props.image} className={'tile'} width={250} height={120} alt={''} />
+      <h3 className="my-2 text-lg">
+        {props.title} <span className="block text-xs">{props.date}</span>
+      </h3>
+      <p className="m-0 text-base">{props.text}</p>
+    </a>
+  );
+}
 
 const IMAGES = [
   {w: 123, h: 206.2, x: 0, y: 8.4, path: PARALLELOGRAM},
@@ -25,10 +39,10 @@ const IMAGES = [
 
 export default function Home() {
   return (
-    <div className={styles.page}>
+    <div>
       <title>MathsWorld UK Charity</title>
 
-      <div className={styles.hero}>
+      <div className="relative aspect-[820/384] drop-shadow-md">
         {IMAGES.map((img, i) => (
           <Image
             key={i}
@@ -36,6 +50,7 @@ export default function Home() {
             width={img.w}
             height={img.h}
             alt={''}
+            className={`absolute bg-black transition hover:scale-105 ${i % 2 ? 'hover:rotate-4' : 'hover:-rotate-4'}`}
             style={{
               width: `${img.w / 8.2}%`,
               height: `${img.h / 3.84}%`,
@@ -47,7 +62,9 @@ export default function Home() {
         ))}
       </div>
 
-      <h1 className={'fill purple'}>The home of hands-on mathematics</h1>
+      <h1 className={'fill purple my-16 text-[2.5rem] leading-none'}>
+        The home of hands-on mathematics
+      </h1>
 
       <div className={'row'}>
         <div className={'grow'}>
@@ -82,87 +99,43 @@ export default function Home() {
 
       <h2 className={'fill purple'}>Our Projects </h2>
       <div className={'row'}>
-        <a href={'https://mathsworld.com'} className={styles.project}>
-          <Image src={'/images/london.jpg'} className={'tile'} width={250} height={120} alt={''} />
-          <h3>
-            MathsWorld London <span>Opened October 2025</span>
-          </h3>
-          <p>
-            The 8000 sq ft space under a railway arch in central London is home to over 40
-            interactive, hands-on exhibits.
-          </p>
-        </a>
-        <a href={'https://mathscity.co.uk'} className={styles.project}>
-          <Image src={'/images/leeds.jpg'} className={'tile'} width={250} height={120} alt={''} />
-          <h3>
-            MathsCity Leeds <span>Opened October 2021</span>
-          </h3>
-          <p>
-            Opened during Covid, we’ve welcomed over 50,000 visitors in Trinity Shopping Centre
-            before moving to a new location in 2025.
-          </p>
-        </a>
-        <a href={'https://www.cityofmaths.co.uk'} className={styles.project}>
-          <Image src={'/images/city.jpg'} className={'tile'} width={250} height={120} alt={''} />
-          <h3>
-            City of Maths <span>Leeds 2026</span>
-          </h3>
-          <p>
-            A two-year celebration of patterns, puzzles and play, hosted for the first time by the
-            city of Leeds.
-          </p>
-        </a>
+        <Project
+          href={'https://mathsworld.com'}
+          image={'/images/london.jpg'}
+          title={'MathsWorld London'}
+          date={'Opened October 2025'}
+          text={
+            'The 8000 sq ft space under a railway arch in central London is home to over 40 interactive, hands-on exhibits.'
+          }
+        />
+        <Project
+          href={'https://mathscity.co.uk'}
+          image={'/images/leeds.jpg'}
+          title={'MathsCity Leeds'}
+          date={'Opened October 2021'}
+          text={
+            'Opened during Covid, we’ve welcomed over 50,000 visitors in Trinity Shopping Centre before moving to a new location in 2025.'
+          }
+        />
+        <Project
+          href={'https://www.cityofmaths.co.uk'}
+          image={'/images/city.jpg'}
+          title={'City of Maths'}
+          date={'Leeds 2026'}
+          text={
+            'A two-year celebration of patterns, puzzles and play, hosted for the first time by the city of Leeds.'
+          }
+        />
       </div>
 
       <h2 className={'fill green'}>What People say</h2>
-      <div className={'row'}>
-        <a
-          href={
-            'https://www.thesun.co.uk/travel/36922051/uk-attraction-rivals-science-natural-history-museums/'
-          }
-          target={'_blank'}
-          className={styles.quote}>
-          “Huge new attraction”
-          <Image src={'/images/sun.png'} alt={'The Sun'} width={80} height={32} />
-        </a>
-        <a
-          href={'https://www.timeout.com/london/kids/mathsworld'}
-          target={'_blank'}
-          className={styles.quote}>
-          “Wholesome new attraction for number-loving youngsters”
-          <Image src={'/images/timeout.png'} alt={'Timeout London'} width={80} height={32} />
-        </a>
-        <a
-          href={'https://secretldn.com/mathsworld-immersive-maths-museum-discovery-centre/'}
-          target={'_blank'}
-          className={styles.quote}>
-          “Exciting new discovery centre will challenge, intrigue, and delight”
-          <span>Secret London</span>
-        </a>
-        <div className={styles.quote}>
-          “Amazing new centre. Will definitely return”
-          <span>Wendy</span>
-        </div>
-        <div className={styles.quote}>
-          “Absolutely wonderful space. [The kids] spent hours immersed in the activities”
-          <span>Nelly</span>
-        </div>
-      </div>
-      <Image
-        src={'/images/banners/puzzles.jpg'}
-        className={'hero'}
-        alt={''}
-        width={820}
-        height={200}
+      <Testimonials items={TESTIMONIALS} />
+      <MathsQuote
+        quote={
+          'Mathematics, rightly viewed, possesses not only truth, but supreme beauty — a beauty cold and austere, like that of sculpture, […] yet sublimely pure, and capable of a stern perfection such as only the greatest art can show.'
+        }
+        author={'Bertrand Russell'}
       />
-      <blockquote>
-        <p>
-          Mathematics, rightly viewed, possesses not only truth, but supreme beauty — a beauty cold
-          and austere, like that of sculpture, […] yet sublimely pure, and capable of a stern
-          perfection such as only the greatest art can show.
-        </p>
-        <p>– Bertrand Russell</p>
-      </blockquote>
     </div>
   );
 }

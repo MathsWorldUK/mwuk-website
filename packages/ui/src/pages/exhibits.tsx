@@ -1,6 +1,5 @@
-import Link from 'next/link';
 import {getExhibits} from '@repo/data/datocms';
-import styles from '../tiles.module.css';
+import {Card} from './tiles';
 import {SITES, Site} from '../sites';
 
 export async function ExhibitsPage({site}: {site: Site}) {
@@ -14,16 +13,12 @@ export async function ExhibitsPage({site}: {site: Site}) {
       <h1>Exhibits</h1>
       <div className={'row'}>
         {exhibits.map((exhibit) => (
-          <Link key={exhibit.slug} href={`/exhibits/${exhibit.slug}`} className={styles.card}>
-            <div
-              className={styles.image}
-              style={{
-                backgroundImage: exhibit.images.length ? `url(${exhibit.images[0]?.url})` : '',
-              }}></div>
-            <div className={styles.content}>
-              <h2>{exhibit.title}</h2>
-            </div>
-          </Link>
+          <Card
+            key={exhibit.slug}
+            href={`/exhibits/${exhibit.slug}`}
+            image={exhibit.images[0]?.url}
+            title={exhibit.title}
+          />
         ))}
       </div>
     </div>
