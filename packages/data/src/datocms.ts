@@ -22,141 +22,88 @@ import {
   GET_NEWS_BY_SLUG,
   GET_AMBASSADOR,
 } from './queries';
+import ky from 'ky';
 import {structuredTextToHtml} from './utilities';
 
 const DATOCMS_ENDPOINT = 'https://graphql.datocms.com/';
 
-/** How long a single request may take before it is aborted and retried. */
-const REQUEST_TIMEOUT_MS = 10_000;
-/** Total attempts per query (1 initial + retries). */
-const MAX_ATTEMPTS = 4;
-/** Upper bound for any single wait between retries. */
-const MAX_RETRY_DELAY_MS = 10_000;
 /** How long successful responses stay fresh in the Next.js data cache. */
 const CACHE_REVALIDATE_SECONDS = 300;
 
+const dato = ky.create({
+  // Per-attempt timeout.
+  timeout: 10_000,
+  retry: {
+    limit: 3,
+    methods: ['post'],
+    retryOnTimeout: true,
+    // Honours Retry-After / X-RateLimit-Reset on 429 and 503.
+    maxRetryAfter: 10_000,
+    backoffLimit: 5_000,
+    jitter: true,
+  },
+  hooks: {
+    beforeRetry: [
+      ({request, retryCount, error}) => {
+        console.warn(`DatoCMS retry ${retryCount} for ${request.url}: ${String(error)}`);
+      },
+    ],
+  },
+});
+
 /**
  * Last successful response per query, kept for the lifetime of the server
- * process. If DatoCMS is slow or failing we serve this instead of nothing.
+ * process, used if DatoCMS is slow or failing. Successful responses are also
+ * stored in the Next.js data cache, which is shared between server instances
+ * and keeps the old entry when a background refresh fails.
  */
 const lastGoodResponses = new Map<string, unknown>();
 
-class DatoRequestError extends Error {
-  readonly retryable: boolean;
-  readonly retryAfterMs?: number;
-
-  constructor(message: string, retryable: boolean, retryAfterMs?: number) {
-    super(message);
-    this.name = 'DatoRequestError';
-    this.retryable = retryable;
-    this.retryAfterMs = retryAfterMs;
-  }
-}
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const isBuildPhase = () => process.env.NEXT_PHASE === 'phase-production-build';
-
-/** Reads DatoCMS's rate-limit headers (seconds) and returns a delay in ms. */
-function getRetryAfterMs(response: Response): number | undefined {
-  const header = response.headers.get('x-ratelimit-reset') ?? response.headers.get('retry-after');
-  const seconds = header ? Number(header) : NaN;
-  return Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : undefined;
-}
-
-async function fetchOnce<T>(query: string, variables?: Record<string, unknown>): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(DATOCMS_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.DATOCMS_API_TOKEN}`,
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({query, variables}),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      // Share successful responses between requests and server instances.
-      // Next.js only stores 200 responses, and keeps serving the previous
-      // entry if a background revalidation fails.
-      next: {revalidate: CACHE_REVALIDATE_SECONDS, tags: ['datocms']},
-    });
-  } catch (error) {
-    // Network failure or timeout.
-    throw new DatoRequestError(`Request failed: ${String(error)}`, true);
-  }
-
-  if (!response.ok) {
-    const retryable = response.status === 429 || response.status >= 500;
-    throw new DatoRequestError(
-      `HTTP ${response.status} ${response.statusText}`,
-      retryable,
-      getRetryAfterMs(response)
-    );
-  }
-
-  const json = (await response.json()) as {data?: T; errors?: {message: string}[]};
-  if (json.errors?.length) {
-    throw new DatoRequestError(json.errors.map((e) => e.message).join('; '), false);
-  }
-  if (!json.data) {
-    throw new DatoRequestError('Response contained no data', true);
-  }
-  return json.data;
-}
-
 /**
- * Runs a GraphQL query against DatoCMS with a timeout, retries (honouring
- * rate limits) and a fallback to the last successful response. Throws only if
- * every attempt failed and there is no earlier response to fall back on, so
- * that Next.js does not cache an empty page and keeps serving the old one.
+ * Runs a GraphQL query against DatoCMS with a timeout and retries. Never
+ * throws: if every attempt fails it returns the last good response for this
+ * query, or `fallback` if there is none, so pages render the best data we
+ * have instead of an error.
  */
 async function datoRequest<T>(
   name: string,
+  fallback: T,
   query: string,
   variables?: Record<string, unknown>
 ): Promise<T> {
-  if (!process.env.DATOCMS_API_TOKEN) {
-    const message = `DATOCMS_API_TOKEN is not set, cannot load ${name} from DatoCMS.`;
-    // Let builds without a token (e.g. preview environments) finish with
-    // empty content; pages are regenerated at runtime once ISR revalidates.
-    if (isBuildPhase()) {
-      console.warn(`${message} Building with empty content.`);
-      return {} as T;
-    }
-    throw new Error(message);
+  const token = process.env.DATOCMS_API_TOKEN;
+  if (!token) {
+    console.warn(`DATOCMS_API_TOKEN is not set, cannot load ${name} from DatoCMS.`);
+    return fallback;
   }
 
   const cacheKey = JSON.stringify([query, variables ?? null]);
-  let lastError: unknown;
 
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    try {
-      const data = await fetchOnce<T>(query, variables);
-      lastGoodResponses.set(cacheKey, data);
-      return data;
-    } catch (error) {
-      lastError = error;
-      const retryable = !(error instanceof DatoRequestError) || error.retryable;
-      if (!retryable || attempt === MAX_ATTEMPTS) break;
+  try {
+    const json = await dato
+      .post(DATOCMS_ENDPOINT, {
+        headers: {Authorization: `Bearer ${token}`},
+        json: {query, variables},
+        // Passed through to Next.js's fetch. Only 200 responses are cached.
+        next: {revalidate: CACHE_REVALIDATE_SECONDS, tags: ['datocms']},
+      } as Parameters<typeof dato.post>[1])
+      .json<{data?: T; errors?: {message: string}[]}>();
 
-      const backoff = 500 * 2 ** (attempt - 1) + Math.random() * 250;
-      const retryAfter = error instanceof DatoRequestError ? error.retryAfterMs : undefined;
-      const delay = Math.min(retryAfter ?? backoff, MAX_RETRY_DELAY_MS);
-      console.warn(
-        `DatoCMS ${name} attempt ${attempt}/${MAX_ATTEMPTS} failed (${String(error)}), retrying in ${Math.round(delay)}ms`
-      );
-      await sleep(delay);
+    if (json.errors?.length) {
+      throw new Error(json.errors.map((e) => e.message).join('; '));
     }
-  }
+    if (!json.data) throw new Error('Response contained no data');
 
-  if (lastGoodResponses.has(cacheKey)) {
-    console.error(`DatoCMS ${name} failed, serving last good response:`, lastError);
-    return lastGoodResponses.get(cacheKey) as T;
+    lastGoodResponses.set(cacheKey, json.data);
+    return json.data;
+  } catch (error) {
+    if (lastGoodResponses.has(cacheKey)) {
+      console.error(`DatoCMS ${name} failed, serving last good response: ${String(error)}`);
+      return lastGoodResponses.get(cacheKey) as T;
+    }
+    console.error(`DatoCMS ${name} failed with no cached response: ${String(error)}`);
+    return fallback;
   }
-
-  console.error(`DatoCMS ${name} failed with no cached response:`, lastError);
-  throw lastError;
 }
 
 function sortBySurname(people: DatoTrustee[]) {
@@ -165,25 +112,29 @@ function sortBySurname(people: DatoTrustee[]) {
 }
 
 export async function getEvents(): Promise<DatoEvent[]> {
-  const data = await datoRequest<{allEvents: DatoEvent[]}>('events', GET_ALL_EVENTS);
-  return data.allEvents ?? [];
+  const data = await datoRequest('events', {allEvents: [] as DatoEvent[]}, GET_ALL_EVENTS);
+  return data.allEvents;
 }
 
 export async function getEvent(slug: string): Promise<DatoEvent | undefined> {
-  const data = await datoRequest<{event: DatoEvent | null}>(`event ${slug}`, GET_EVENT_BY_ID, {
-    slug,
-  });
+  const data = await datoRequest<{event: DatoEvent | null}>(
+    `event ${slug}`,
+    {event: null},
+    GET_EVENT_BY_ID,
+    {slug}
+  );
   return data.event ?? undefined;
 }
 
 export async function getExhibits(): Promise<DatoExhibit[]> {
-  const data = await datoRequest<{allExhibits: DatoExhibit[]}>('exhibits', GET_ALL_EXHIBITS);
-  return data.allExhibits ?? [];
+  const data = await datoRequest('exhibits', {allExhibits: [] as DatoExhibit[]}, GET_ALL_EXHIBITS);
+  return data.allExhibits;
 }
 
 export async function getExhibit(slug: string): Promise<DatoExhibit | undefined> {
   const data = await datoRequest<{exhibit: DatoExhibit | null}>(
     `exhibit ${slug}`,
+    {exhibit: null},
     GET_EXHIBIT_BY_ID,
     {slug}
   );
@@ -192,38 +143,50 @@ export async function getExhibit(slug: string): Promise<DatoExhibit | undefined>
 
 export async function getVisit(site: Site): Promise<DatoVisit | undefined> {
   if (site === 'leeds') {
-    const data = await datoRequest<{leedsVisit: DatoVisit | null}>('leeds visit', GET_LEEDS_VISIT);
+    const data = await datoRequest<{leedsVisit: DatoVisit | null}>(
+      'leeds visit',
+      {leedsVisit: null},
+      GET_LEEDS_VISIT
+    );
     return data.leedsVisit ?? undefined;
   }
-  const data = await datoRequest<{visit: DatoVisit | null}>('london visit', GET_VISIT_LONDON);
+  const data = await datoRequest<{visit: DatoVisit | null}>(
+    'london visit',
+    {visit: null},
+    GET_VISIT_LONDON
+  );
   return data.visit ?? undefined;
 }
 
 export async function getTrustees(): Promise<DatoTrustee[]> {
-  const data = await datoRequest<{allTrustees: DatoTrustee[]}>('trustees', GET_ALL_TRUSTEES);
-  return sortBySurname(data.allTrustees ?? []);
+  const data = await datoRequest('trustees', {allTrustees: [] as DatoTrustee[]}, GET_ALL_TRUSTEES);
+  return sortBySurname(data.allTrustees);
 }
 
 export async function getStaff(): Promise<DatoTrustee[]> {
-  const data = await datoRequest<{allStaffs: DatoTrustee[]}>('staff', GET_ALL_STAFF);
-  return sortBySurname(data.allStaffs ?? []);
+  const data = await datoRequest('staff', {allStaffs: [] as DatoTrustee[]}, GET_ALL_STAFF);
+  return sortBySurname(data.allStaffs);
 }
 
 export async function getAllNews(): Promise<DatoNews[]> {
-  const data = await datoRequest<{allNews: DatoNews[]}>('news', GET_ALL_NEWS);
-  return data.allNews ?? [];
+  const data = await datoRequest('news', {allNews: [] as DatoNews[]}, GET_ALL_NEWS);
+  return data.allNews;
 }
 
 export async function getNews(slug: string): Promise<DatoNews | undefined> {
-  const data = await datoRequest<{news: DatoNews | null}>(`news ${slug}`, GET_NEWS_BY_SLUG, {
-    slug,
-  });
+  const data = await datoRequest<{news: DatoNews | null}>(
+    `news ${slug}`,
+    {news: null},
+    GET_NEWS_BY_SLUG,
+    {slug}
+  );
   return data.news ?? undefined;
 }
 
 export async function getAmbassador(): Promise<DatoAmbassador | undefined> {
   const data = await datoRequest<{ambassador?: {body?: {value?: unknown}} | null}>(
     'ambassador',
+    {ambassador: null},
     GET_AMBASSADOR
   );
   if (!data.ambassador) return;
