@@ -10,7 +10,7 @@ export async function EventsPage({site}: {site: Site}) {
       const date = new Date(event.endDate || event.date);
       return +date >= limit;
     })
-    .sort((a, b) => +new Date(b.date) - +new Date(a.date));
+    .sort((a, b) => +new Date(a.date) - +new Date(b.date));
 
   return (
     <div>
